@@ -1,0 +1,59 @@
+---
+- name: Creating linux server inventory
+  hosts: localhost
+  vars_files:
+    - vars/auth.yml
+  tasks:
+    - name: Creating the linux server inventory
+      ansible.controller.inventory:
+        name: "linux servers"
+        description: "Linux Servers Machine"
+        state: present
+        validate_certs: false
+        organization: Default
+        controller_username: "{{ controller_auth['username'] }}"
+        controller_password: "{{ controller_auth['password'] }}"
+        controller_host: "{{ controller_auth['host'] }}"
+
+    - name: Creating the hosts for the webservers and prod groups
+      ansible.controller.host:
+        name: "{{ item }}"
+        inventory: "linux servers"
+        state: present
+        validate_certs: false
+        enabled: true
+        controller_username: "{{ controller_auth['username'] }}"
+        controller_password: "{{ controller_auth['password'] }}"
+        controller_host: "{{ controller_auth['host'] }}"
+      loop:
+        - servera.local.example
+        - serverb.local.example
+        - serverc.local.example
+
+
+    - name: Creating the webservers group
+      ansible.controller.group:
+        name: "webservers"
+        state: present
+        description: Webservers groups
+        inventory: "linux servers"
+        hosts:
+          - servera.local.example
+          - serverb.local.example
+        validate_certs: false
+        controller_username: "{{ controller_auth['username'] }}"
+        controller_password: "{{ controller_auth['password'] }}"
+        controller_host: "{{ controller_auth['host'] }}"
+       
+    - name: Creating the prod server group
+      ansible.controller.group:
+        name: "prod"
+        state: present
+        description: prod server group
+        inventory: "linux servers"
+        hosts: serverc.local.example
+        validate_certs: false
+        controller_username: "{{ controller_auth['username'] }}"
+        controller_password: "{{ controller_auth['password'] }}"
+        controller_host: "{{ controller_auth['host'] }}"
+
